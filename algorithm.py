@@ -8,7 +8,7 @@ from multiprocessing import Pool
 import matplotlib
 import matplotlib.pyplot as plt
 matplotlib.use('Agg')
-from config import NUM_SPRITES, POPULATION_SIZE, CPU_CORES, MAX_GENERATIONS, TIME_LIMIT, CHEATING_RATE
+from config import NUM_SPRITES, POPULATION_SIZE, CPU_CORES, MAX_GENERATIONS, TIME_LIMIT, CHEATING_RATE, SYMBOLS
 
 
 
@@ -34,7 +34,7 @@ class NumberSprite:
         self.x = random.randint(0, img_width - 1)
         self.y = random.randint(0, img_height - 1)
         self.size = random.randint(8, 35)
-        self.symbol = random.choice(['5', '2'])
+        self.symbol = random.choice(SYMBOLS)
         self.color = (
             random.randint(0, 255),
             random.randint(0, 255),
@@ -240,7 +240,7 @@ class EvolutionaryAlgorithm:
                 if 0 <= s.x < self.img_width and 0 <= s.y < self.img_height:
                     s.color = px[s.x, s.y]
 
-    def evolve(self, max_generations, time_limit, save_interval, save_for_gif=False):
+    def evolve(self, max_generations, time_limit):
         """Run full evolutionary loop until stopping criteria are met:
            - time limit exceeded
            - max generation reached
@@ -274,8 +274,6 @@ class EvolutionaryAlgorithm:
             # Early convergence
             if best_fit > 0.9:
                 print("Converged!")
-                if save_for_gif and self.generation % save_interval != 0:
-                    self.best_images.append(population[0].render(self.font_cache).copy())
                 break
 
             # Create next generation
@@ -390,7 +388,7 @@ def main():
     with open(stats_file, 'w') as f:
         f.write("Evolution Statistics\n")
         f.write("=" * 50 + "\n\n")
-        f.write(f"Symbols used: [5, 2]\n")
+        f.write(f"Symbols used: {SYMBOLS}\n")
         f.write(f"Number of sprites: {NUM_SPRITES}\n")
         f.write(f"Population size: {POPULATION_SIZE}\n")
         f.write(f"Mutation rate: 0.16\n\n")
